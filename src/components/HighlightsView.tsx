@@ -38,22 +38,22 @@ export const HighlightsView: React.FC<HighlightsViewProps> = ({ highlights, acti
         </div>
         <div className="lg:col-span-5 p-7 sm:p-9 flex flex-col justify-center gap-4">
           <div className="text-xs font-medium text-[#A64F27] tabular-nums">
-            Final Stay · 2,200 m · Johar Valley
+            Base Stay · Munsyari-Madkot Rd · 2,200 m · ₹1,300/room (26 Dec – 2 Jan)
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1F2429] leading-tight text-balance">
-            Naina Homestay &amp; Munsiyari Highlights
+            Brahm Kamal Lodge &amp; Trip Sightseeing
           </h2>
           <p className="text-[15px] leading-relaxed text-[#4A4E52]">
-            Positioned beneath the towering Panchachuli massif, Munsiyari rewards unhurried days exploring historic Bhotiya weaving villages, sacred dawn viewpoints, and warm geothermal springs down along the Gori Ganga.
+            Anchored along Munsyari-Madkot Rd beneath the Panchachuli massif, the base stay gives direct access to Madkot hot springs, Lilam, Birthi Falls, Kalamuni Pass, local waterfalls, and Nanak Mata en route via Banbasa.
           </p>
           <dl className="grid grid-cols-3 gap-4 pt-4 mt-1 border-t border-[#E2D8C6] tabular-nums">
             <div>
               <dt className="text-[11px] text-[#6B665D]">Sights</dt>
-              <dd className="font-condensed text-xl font-semibold text-[#1F2429]">6 Spots</dd>
+              <dd className="font-condensed text-xl font-semibold text-[#1F2429]">{highlights.length} Spots</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[#6B665D]">Farthest</dt>
-              <dd className="font-condensed text-xl font-semibold text-[#1F2429]">22 km</dd>
+              <dt className="text-[11px] text-[#6B665D]">Local Loop</dt>
+              <dd className="font-condensed text-xl font-semibold text-[#1F2429]">205 km</dd>
             </div>
             <div>
               <dt className="text-[11px] text-[#6B665D]">Peak View</dt>
@@ -70,7 +70,7 @@ export const HighlightsView: React.FC<HighlightsViewProps> = ({ highlights, acti
             Local Highlights Directory
           </h3>
           <p className="text-xs text-[#5A5750] mt-1">
-            All six local stops featured on the Munsiyari route map callout.
+            All {highlights.length} grouped sightseeing spots from your updated trip checklist (including Nanak Mata en route).
           </p>
         </div>
 

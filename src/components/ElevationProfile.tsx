@@ -41,15 +41,15 @@ function interpolateElevation(x: number): { elev: number; nearestId: string; app
 
   const kmLookup: Record<string, number> = {
     noida: 0,
-    tanakpur: 332,
-    champawat: 404,
-    lohaghat: 418,
-    pithoragarh: 478,
-    'birthi-falls': 553,
-    'kalamuni-top': 573,
-    munsiyari: 588,
-    'khaliya-top': 608,
-    'zero-point': 609,
+    tanakpur: 318,
+    champawat: 393,
+    lohaghat: 407,
+    pithoragarh: 469,
+    'birthi-falls': 556,
+    'kalamuni-top': 580,
+    munsiyari: 598,
+    'khaliya-top': 615,
+    'zero-point': 616,
   };
   const approxKm = Math.round((kmLookup[left.id] ?? 0) + t * ((kmLookup[right.id] ?? 0) - (kmLookup[left.id] ?? 0)));
 
@@ -112,7 +112,7 @@ export const ElevationProfile: React.FC<ElevationProfileProps> = ({
   const ridgeLine =
     `M ${pts[0].x},${pts[0].y} ` +
     pts.slice(1).map((p) => `L ${p.x},${p.y}`).join(' ') +
-    ` L ${CHART_RIGHT},${elevToY(3450)}`;
+    ` L ${CHART_RIGHT},${elevToY(3250)}`;
 
   const scrubInfo = scrubX !== null ? interpolateElevation(scrubX) : null;
   const scrubY = scrubInfo ? elevToY(scrubInfo.elev) : 0;
@@ -128,7 +128,7 @@ export const ElevationProfile: React.FC<ElevationProfileProps> = ({
           <span aria-hidden="true">·</span>
           <span>Pass: Kalamuni 2,740m</span>
           <span aria-hidden="true">·</span>
-          <span>Summit: Zero Point 4,000m</span>
+          <span>Summit: Zero Point 3,700m</span>
         </div>
       </div>
 
@@ -139,7 +139,7 @@ export const ElevationProfile: React.FC<ElevationProfileProps> = ({
             viewBox="0 0 1360 286"
             className="w-full h-auto block select-none cursor-crosshair"
             role="img"
-            aria-label="Elevation profile graph from Noida at 200 meters rising through Tanakpur, Champawat, Lohaghat, Pithoragarh, Birthi Falls, Kalamuni Top, Munsiyari, Khaliya Top, to Zero Point at 4,000 meters"
+            aria-label="Elevation profile graph from Noida at 200 meters rising through Tanakpur, Champawat, Lohaghat, Pithoragarh, Birthi Falls, Kalamuni Top, Munsiyari, Khaliya Top, to Zero Point at 3,700 meters"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             onClick={handleClickProfile}
@@ -211,7 +211,7 @@ export const ElevationProfile: React.FC<ElevationProfileProps> = ({
 
             {/* Far-right descending shoulder past Zero Point */}
             <polygon
-              points={`${pts[pts.length - 1].x},${pts[pts.length - 1].y} ${CHART_RIGHT},${elevToY(3450)} ${CHART_RIGHT},${BASE_Y} ${pts[pts.length - 1].x},${BASE_Y}`}
+              points={`${pts[pts.length - 1].x},${pts[pts.length - 1].y} ${CHART_RIGHT},${elevToY(3250)} ${CHART_RIGHT},${BASE_Y} ${pts[pts.length - 1].x},${BASE_Y}`}
               fill="#3F4B52"
               fillOpacity={0.92}
             />

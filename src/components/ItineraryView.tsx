@@ -23,14 +23,17 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
   const totalTripKm = days.reduce((acc, d) => acc + d.distanceKm, 0);
 
   return (
-    <section aria-label="Six-day road trip itinerary" className="space-y-8">
+    <section aria-label="Ten-day motorcycle trip itinerary" className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#D8CCB5]">
         <div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1F2429] text-balance">
-            Six-Day Kumaon Itinerary
+          <p className="text-xs font-medium tracking-wider uppercase text-[#A64F27] tabular-nums">
+            25 Dec 2026 – 3 Jan 2027 · 9 Nights
+          </p>
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1F2429] text-balance mt-1">
+            Ten-Day Kumaon Motorcycle Plan
           </h2>
           <p className="text-sm text-[#5A5750] mt-2 tabular-nums">
-            {days.length} Days · ~{totalTripKm.toLocaleString()} km full circuit · Base stay at Naina Homestay, Munsiyari
+            {days.length} Days · {totalTripKm.toLocaleString('en-IN')} km full circuit · Stop at Vivek Hotel, Banbasa (₹650) · Base stay at Brahm Kamal Lodge, Munsyari-Madkot Rd (₹1,300)
           </p>
         </div>
         <button
@@ -58,7 +61,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                 className="w-full py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left hover:bg-[#EBE3D3]/45 px-3 -mx-3 rounded transition-colors focus-visible:outline-2 focus-visible:outline-[#C8683C]"
               >
                 <div className="flex items-start sm:items-baseline gap-4 min-w-0">
-                  <span className="font-condensed text-2xl font-bold text-[#C8683C] tabular-nums shrink-0 w-16">
+                  <span className="font-condensed text-2xl font-bold text-[#C8683C] tabular-nums whitespace-nowrap shrink-0 w-[78px]">
                     Day {String(plan.day).padStart(2, '0')}
                   </span>
                   <div className="min-w-0">
@@ -85,7 +88,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
               </button>
 
               {isOpen && (
-                <div className="pb-7 pt-2 pl-3 sm:pl-20 pr-3 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="pb-7 pt-2 pl-3 sm:pl-[94px] pr-3 grid grid-cols-1 lg:grid-cols-12 gap-6">
                   <div className="lg:col-span-7 space-y-4">
                     <div>
                       <h4 className="font-condensed text-xs font-semibold tracking-wider text-[#6B665D] uppercase mb-1.5">

@@ -183,35 +183,36 @@ export const RouteMap: React.FC<RouteMapProps> = ({
     'M 62,185 C 102,175 124,186 158,196 C 188,200 208,162 238,164 C 276,162 296,138 332,145 C 362,150 384,174 414,173 C 452,172 470,152 506,158 C 538,164 552,198 580,199 C 598,199 604,176 616,170 C 632,164 636,220 656,226 C 686,232 698,176 734,168 C 758,164 770,182 792,185 C 822,189 846,184 874,193 C 910,202 938,154 966,152 C 986,150 998,170 1018,174 C 1044,178 1060,154 1084,152 C 1118,152 1134,164 1162,162';
 
   const balatiDrivePath = 'M 1162,162 C 1206,168 1244,166 1272,146';
-  const trekPath = 'M 1272,146 C 1272,126 1258,118 1246,106 C 1246,88 1258,76 1272,70';
-  const returnArcPath = 'M 1152,196 C 1030,342 360,346 66,248';
+  const trekPath = 'M 1272,146 C 1266,128 1256,118 1246,106 C 1248,89 1260,78 1272,70';
+  // Start return arc cleanly left of the Munsiyari label and Final Stay badge so it never crosses text
+  const returnArcPath = 'M 1104,228 C 986,342 360,346 66,248';
 
   const isOutboundDimmed = routeFocus === 'return';
   const isReturnDimmed = routeFocus === 'outbound';
 
-  // Exact leg distance annotations positioned between waypoints
+  // Exact synced leg distance annotations positioned cleanly off pins and lines
   const legAnnotations = [
-    { label: '50km', x: 112, y: 175, rot: 4 },
-    { label: '45km', x: 198, y: 172, rot: -20 },
-    { label: '55km', x: 280, y: 146, rot: -15 },
-    { label: '30km', x: 376, y: 150, rot: 19 },
-    { label: '75km', x: 454, y: 156, rot: -14 },
-    { label: '30km', x: 552, y: 168, rot: 28 },
-    { label: '22km', x: 602, y: 204, rot: -42 },
-    { label: '72km', x: 682, y: 196, rot: -38 },
-    { label: '60km', x: 834, y: 181, rot: 6 },
-    { label: '55km', x: 912, y: 164, rot: -28 },
-    { label: '20km', x: 996, y: 158, rot: 22 },
-    { label: '20km', x: 1052, y: 152, rot: -26 },
-    { label: '15km', x: 1126, y: 149, rot: 8 },
-    { label: '10km', x: 1184, y: 132, rot: -28 },
-    { label: '10km', x: 1280, y: 180, rot: -16 },
-    { label: 'trek', x: 1216, y: 132, rot: -14, isSmall: true },
-    { label: '1km', x: 1252, y: 92, rot: 0, isSmall: true },
-    { label: 'trek', x: 1252, y: 104, rot: 0, isSmall: true },
+    { label: '58km', x: 112, y: 175, rot: 4 },
+    { label: '52km', x: 198, y: 172, rot: -20 },
+    { label: '56km', x: 280, y: 146, rot: -15 },
+    { label: '32km', x: 376, y: 150, rot: 19 },
+    { label: '46km', x: 456, y: 154, rot: -12 },
+    { label: '26km', x: 548, y: 168, rot: 28 },
+    { label: '36km', x: 604, y: 208, rot: -38 },
+    { label: '12km', x: 642, y: 196, rot: 56 },
+    { label: '75km', x: 690, y: 194, rot: -36 },
+    { label: '14km', x: 764, y: 164, rot: 14 },
+    { label: '62km', x: 834, y: 181, rot: 6 },
+    { label: '62km', x: 912, y: 164, rot: -28 },
+    { label: '25km', x: 996, y: 158, rot: 22 },
+    { label: '24km', x: 1052, y: 152, rot: -26 },
+    { label: '18km', x: 1124, y: 149, rot: 8 },
+    { label: '10km', x: 1218, y: 178, rot: -4 },
+    { label: '6.5km trek', x: 1286, y: 124, rot: 0, isSmall: true, anchor: 'start' as const },
+    { label: '1km trek', x: 1284, y: 86, rot: 0, isSmall: true, anchor: 'start' as const },
   ];
 
-  // Specific label offsets so zero text collides with pins or roads
+  // Specific label offsets so zero text collides with pins, roads, or badges
   const getLabelCoords = (stop: RouteStop): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } => {
     switch (stop.id) {
       case 'noida': return { x: 62, y: 206, anchor: 'middle' };
@@ -220,8 +221,8 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       case 'moradabad': return { x: 332, y: 114, anchor: 'middle' };
       case 'rampur': return { x: 414, y: 196, anchor: 'middle' };
       case 'kichha': return { x: 506, y: 182, anchor: 'middle' };
-      case 'sitarganj': return { x: 562, y: 222, anchor: 'middle' };
-      case 'khatima': return { x: 626, y: 140, anchor: 'middle' };
+      case 'sitarganj': return { x: 562, y: 224, anchor: 'middle' };
+      case 'banbasa': return { x: 616, y: 127, anchor: 'middle' };
       case 'tanakpur': return { x: 656, y: 249, anchor: 'middle' };
       case 'champawat': return { x: 734, y: 124, anchor: 'middle' };
       case 'lohaghat': return { x: 792, y: 208, anchor: 'middle' };
@@ -229,10 +230,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       case 'thal': return { x: 966, y: 175, anchor: 'middle' };
       case 'birthi-falls': return { x: 1018, y: 198, anchor: 'middle' };
       case 'kalamuni-top': return { x: 1074, y: 108, anchor: 'middle' };
-      case 'munsiyari': return { x: 1162, y: 186, anchor: 'middle' };
-      case 'balati-bend': return { x: 1282, y: 169, anchor: 'middle' };
-      case 'khaliya-top': return { x: 1218, y: 68, anchor: 'end' };
-      case 'zero-point': return { x: 1272, y: 24, anchor: 'middle' };
+      case 'munsiyari': return { x: 1162, y: 185, anchor: 'middle' };
+      case 'balati-bend': return { x: 1280, y: 170, anchor: 'middle' };
+      case 'khaliya-top': return { x: 1226, y: 98, anchor: 'end' };
+      case 'zero-point': return { x: 1272, y: 21, anchor: 'middle' };
       default: return { x: stop.mapX, y: stop.mapY + 22, anchor: 'middle' };
     }
   };
@@ -287,7 +288,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             viewBox="0 0 1360 358"
             className="w-full h-auto block select-none"
             role="img"
-            aria-label="Illustrated cartographic road trip map from Noida to Munsiyari and Zero Point with return route via Rudrapur and Kichha"
+            aria-label="Illustrated cartographic road trip map from Noida to Munsiyari and Zero Point with overnight stop at Banbasa and return route via Banbasa and Rudrapur"
           >
             <defs>
               <marker
@@ -333,7 +334,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
             {/* Winding road vignettes in plains */}
             <RoadVignette x={450} y={242} />
-            <RoadVignette x={560} y={96} flip />
+            <RoadVignette x={496} y={94} flip />
 
             {/* Dashed curved return route underneath */}
             <g
@@ -354,7 +355,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
                 markerEnd="url(#returnArrowLeft)"
               />
               {/* Return route center label pill integrated onto the map background */}
-              <rect x={372} y={308} width={388} height={26} rx={4} fill="#F4EEE2" />
+              <rect x={368} y={308} width={396} height={26} rx={4} fill="#F4EEE2" />
               <text
                 x={566}
                 y={326}
@@ -366,7 +367,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
                 fill="#1F2429"
               >
                 <tspan fill="#B95D36">← </tspan>
-                RETURN ROUTE via RUDRAPUR &amp; KICHHA
+                RETURN ROUTE via BANBASA &amp; RUDRAPUR
                 <tspan fill="#B95D36"> →</tspan>
               </text>
             </g>
@@ -422,16 +423,6 @@ export const RouteMap: React.FC<RouteMapProps> = ({
                 strokeLinecap="round"
               />
 
-              {/* Direct scenic sightline arrow from Munsiyari toward Khaliya Top */}
-              <path
-                d="M 1170,152 Q 1200,126 1236,110"
-                fill="none"
-                stroke="#C8683C"
-                strokeWidth={3.2}
-                strokeDasharray="5 4"
-                opacity={0.78}
-              />
-
               {/* Distance callouts */}
               {legAnnotations.map((leg, i) => (
                 <text
@@ -439,9 +430,9 @@ export const RouteMap: React.FC<RouteMapProps> = ({
                   x={leg.x}
                   y={leg.y}
                   transform={leg.rot ? `rotate(${leg.rot} ${leg.x} ${leg.y})` : undefined}
-                  textAnchor="middle"
+                  textAnchor={leg.anchor ?? 'middle'}
                   className="font-condensed tabular-nums"
-                  fontSize={leg.isSmall ? 10.5 : 11.5}
+                  fontSize={leg.isSmall ? 10 : 11.5}
                   fontWeight={600}
                   fill="#2B2E31"
                 >
@@ -450,15 +441,15 @@ export const RouteMap: React.FC<RouteMapProps> = ({
               ))}
             </g>
 
-            {/* OVERNIGHT STAY medallion badge above Kichha */}
+            {/* OVERNIGHT STAY medallion badge above Banbasa */}
             <g
-              transform="translate(506, 86)"
+              transform="translate(616, 76)"
               style={{
                 cursor: 'pointer',
                 opacity: isOutboundDimmed ? 0.35 : 1,
                 transition: 'opacity 200ms ease',
               }}
-              onClick={() => onSelectStop('kichha')}
+              onClick={() => onSelectStop('banbasa')}
             >
               {/* Terracotta ribbon tails */}
               <polygon points="-44,-6 -24,-6 -24,6 -44,6 -36,0" fill="#B55B34" />
@@ -492,9 +483,9 @@ export const RouteMap: React.FC<RouteMapProps> = ({
               </text>
             </g>
 
-            {/* FINAL STAY: NAINA HOMESTAY pill below Munsiyari */}
+            {/* BASE STAY: BRAHM KAMAL LODGE pill below Munsiyari with clean spacing */}
             <g
-              transform="translate(1162, 214)"
+              transform="translate(1162, 211)"
               style={{
                 cursor: 'pointer',
                 opacity: isOutboundDimmed ? 0.35 : 1,
@@ -503,10 +494,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
               onClick={() => onSelectStop('munsiyari')}
             >
               <rect
-                x={-54}
+                x={-68}
                 y={0}
-                width={108}
-                height={30}
+                width={136}
+                height={32}
                 rx={12}
                 fill="#2F4234"
                 stroke="#FAF6EE"
@@ -522,11 +513,11 @@ export const RouteMap: React.FC<RouteMapProps> = ({
                 letterSpacing={0.5}
                 fill="#FAF6EE"
               >
-                FINAL STAY:
+                BASE STAY:
               </text>
               <text
                 x={0}
-                y={23}
+                y={24}
                 textAnchor="middle"
                 className="font-condensed"
                 fontSize={9.5}
@@ -534,20 +525,20 @@ export const RouteMap: React.FC<RouteMapProps> = ({
                 letterSpacing={0.4}
                 fill="#F0DEC2"
               >
-                NAINA HOMESTAY
+                BRAHM KAMAL LODGE
               </text>
             </g>
 
-            {/* Hiker icon on summit right of Zero Point */}
-            <HikerIcon x={1314} y={84} />
+            {/* Hiker icon clear to the right of Zero Point */}
+            <HikerIcon x={1330} y={46} />
 
             {/* LOCAL HIGHLIGHTS framed card on the map (lower right) */}
-            <g transform="translate(1090, 260)">
+            <g transform="translate(1090, 256)">
               <rect
                 x={0}
                 y={0}
                 width={236}
-                height={88}
+                height={96}
                 rx={10}
                 fill="#FAF6EE"
                 stroke="#262B30"
@@ -565,23 +556,31 @@ export const RouteMap: React.FC<RouteMapProps> = ({
               >
                 LOCAL HIGHLIGHTS
               </text>
-              <foreignObject x={12} y={24} width={212} height={58}>
+              <foreignObject x={12} y={25} width={212} height={64}>
                 <div className="text-[11px] leading-[1.35] text-center font-medium text-[#2A2D30]">
-                  {highlights.map((h, idx) => (
+                  {highlights.slice(0, 4).map((h, idx) => (
                     <React.Fragment key={h.id}>
                       <button
                         type="button"
                         onClick={() => onSelectHighlight(h)}
                         className="hover:text-[#C8683C] hover:underline transition-colors cursor-pointer font-semibold focus-visible:outline-1 focus-visible:outline-[#C8683C]"
                       >
-                        {h.name}
-                        {h.distanceLabel.includes('km') && !h.distanceLabel.includes('from')
-                          ? ` (${h.distanceLabel})`
-                          : ''}
+                        {h.name.split(' / ')[0]}
                       </button>
-                      {idx < highlights.length - 1 ? ', ' : ''}
+                      {idx < Math.min(3, highlights.length - 1) ? ', ' : ''}
                     </React.Fragment>
                   ))}
+                  {highlights.length > 4 && (
+                    <div className="mt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectHighlight(highlights[0])}
+                        className="text-[10.5px] font-bold text-[#A64F27] hover:underline cursor-pointer"
+                      >
+                        View all {highlights.length} places →
+                      </button>
+                    </div>
+                  )}
                 </div>
               </foreignObject>
             </g>
@@ -593,7 +592,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
               const label = getLabelCoords(stop);
               const isMajor =
                 stop.id === 'noida' ||
-                stop.id === 'kichha' ||
+                stop.id === 'banbasa' ||
                 stop.id === 'tanakpur' ||
                 stop.id === 'munsiyari' ||
                 stop.id === 'zero-point';
@@ -615,7 +614,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
                   }}
                   style={{
                     cursor: 'pointer',
-                    opacity: isOutboundDimmed && stop.id !== 'noida' && stop.id !== 'kichha' && stop.id !== 'munsiyari' ? 0.3 : 1,
+                    opacity: isOutboundDimmed && stop.id !== 'noida' && stop.id !== 'banbasa' && stop.id !== 'munsiyari' ? 0.3 : 1,
                     transition: 'opacity 200ms ease',
                   }}
                   className="focus:outline-none"

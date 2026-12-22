@@ -46,7 +46,7 @@ export const StopDetailPanel: React.FC<StopDetailPanelProps> = ({
                   <>
                     <span aria-hidden="true">·</span>
                     <span className="text-[#A64F27] font-semibold">
-                      {stop.badge.type === 'overnight' ? 'Overnight Stay' : 'Final Stay: Naina Homestay'}
+                      {stop.badge.type === 'overnight' ? 'Overnight Stay · Vivek Hotel' : 'Base Stay: Brahm Kamal Lodge'}
                     </span>
                   </>
                 )}

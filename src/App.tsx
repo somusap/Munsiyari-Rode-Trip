@@ -19,13 +19,22 @@ import { ItineraryView } from './components/ItineraryView';
 import { HighlightsView } from './components/HighlightsView';
 import { ChecklistView } from './components/ChecklistView';
 import { TripEstimatorDrawer } from './components/TripEstimatorDrawer';
+import { BudgetBreakupView } from './components/BudgetBreakupView';
+import {
+  BASE_SPREADSHEET_DAYS_WITHOUT_FUEL,
+  DEFAULT_BUDGET_DAYS,
+  DEFAULT_BUDGET_PARAMS,
+} from './data/budgetData';
+import { BudgetDay, TRIP_TOTALS, TripBudgetParams, applyAutoFuel } from './utils/tripMath';
 
-type ViewTab = 'map' | 'itinerary' | 'highlights' | 'checklist';
+type ViewTab = 'map' | 'itinerary' | 'budget' | 'highlights' | 'checklist';
 
 const STORAGE_KEYS = {
-  checklist: 'noida_munsiyari_checklist_v1',
-  dayNotes: 'noida_munsiyari_day_notes_v1',
-  dayTimes: 'noida_munsiyari_day_times_v1',
+  checklist: 'munsiyari_atlas_checklist_v3',
+  dayNotes: 'munsiyari_atlas_day_notes_v3',
+  dayTimes: 'munsiyari_atlas_day_times_v3',
+  budgetDays: 'munsiyari_atlas_budget_days_v3',
+  budgetParams: 'munsiyari_atlas_budget_params_v3',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -54,6 +63,12 @@ export default function App() {
   const [dayStartTimes, setDayStartTimes] = useState<Record<number, string>>(() =>
     readStorage(STORAGE_KEYS.dayTimes, {})
   );
+  const [budgetDays, setBudgetDays] = useState<BudgetDay[]>(() =>
+    readStorage(STORAGE_KEYS.budgetDays, DEFAULT_BUDGET_DAYS)
+  );
+  const [budgetParams, setBudgetParams] = useState<TripBudgetParams>(() =>
+    readStorage(STORAGE_KEYS.budgetParams, DEFAULT_BUDGET_PARAMS)
+  );
 
   useEffect(() => {
     try {
@@ -78,6 +93,22 @@ export default function App() {
       // ignore
     }
   }, [dayStartTimes]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.budgetDays, JSON.stringify(budgetDays));
+    } catch {
+      // ignore
+    }
+  }, [budgetDays]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.budgetParams, JSON.stringify(budgetParams));
+    } catch {
+      // ignore
+    }
+  }, [budgetParams]);
 
   const selectedIndex = Math.max(
     0,
@@ -128,25 +159,51 @@ export default function App() {
     setDayStartTimes({});
   };
 
+  const handleUpdateBudgetDay = (dayNumber: number, patch: Partial<BudgetDay>) => {
+    setBudgetDays((prev) =>
+      prev.map((d) => (d.day === dayNumber ? { ...d, ...patch } : d))
+    );
+  };
+
+  const handleUpdateBudgetParams = (next: Partial<TripBudgetParams>) => {
+    setBudgetParams((prev) => ({ ...prev, ...next }));
+  };
+
+  const handleAutoFillFuel = () => {
+    setBudgetDays((prev) =>
+      applyAutoFuel(prev, budgetParams.mileageKmPerL, budgetParams.fuelPricePerL)
+    );
+  };
+
+  const handleResetBudgetDefaults = () => {
+    setBudgetParams(DEFAULT_BUDGET_PARAMS);
+    setBudgetDays(DEFAULT_BUDGET_DAYS);
+  };
+
+  const handleResetBudgetWithoutFuel = () => {
+    setBudgetDays(BASE_SPREADSHEET_DAYS_WITHOUT_FUEL);
+  };
+
   const navItems: Array<{ id: ViewTab; label: string }> = [
     { id: 'map', label: 'Route Map' },
-    { id: 'itinerary', label: 'Itinerary' },
+    { id: 'itinerary', label: '10-Day Plan' },
+    { id: 'budget', label: 'Budget Breakup' },
     { id: 'highlights', label: 'Highlights' },
     { id: 'checklist', label: 'Checklist' },
   ];
 
   return (
     <div className="min-h-screen topo-canvas flex flex-col">
-      {/* Top Bar — Strict 3-zone contract: Wordmark | 4 single-line links | 1 primary CTA */}
+      {/* Single unified Top Bar — Strict 3-zone contract: Wordmark | 5 single-line links | 1 primary CTA */}
       <header className="sticky top-0 z-30 bg-[#F4EEE2]/95 backdrop-blur-sm border-b border-[#DDD2BE] no-print">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
-          {/* Zone 1: Single-element brand wordmark */}
+          {/* Zone 1: Brand wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('map')}
             className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#1F2429] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#C8683C] rounded"
           >
-            Noida to Munsiyari
+            Munsiyari Trip Atlas
           </button>
 
           {/* Zone 2: Clean single-line text nav links */}
@@ -176,17 +233,19 @@ export default function App() {
             onClick={() => setPlannerOpen(true)}
             className="px-4 py-2 text-xs font-medium bg-[#1F2429] text-[#FAF6EE] rounded hover:bg-[#32383F] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8683C]"
           >
-            Plan Trip
+            Quick Estimator
           </button>
         </div>
 
-        {/* Compact mobile navigation row keeping combined height tight */}
+        {/* Compact mobile navigation row keeping all 5 tabs visible at 390px */}
         <nav
-          className="md:hidden flex items-center gap-5 px-4 pb-2.5 overflow-x-auto border-t border-[#E6DCC8]/70 pt-2"
+          className="md:hidden flex items-center justify-between gap-2 px-4 pb-2.5 overflow-x-auto border-t border-[#E6DCC8]/70 pt-2"
           aria-label="Mobile navigation"
         >
           {navItems.map((item) => {
             const active = activeTab === item.id;
+            const mobileLabel =
+              item.id === 'budget' ? 'Budget' : item.id === 'itinerary' ? '10 Days' : item.id === 'map' ? 'Map' : item.label;
             return (
               <button
                 key={item.id}
@@ -198,7 +257,7 @@ export default function App() {
                     : 'text-[#5A5750] border-transparent'
                 }`}
               >
-                {item.label}
+                {mobileLabel}
               </button>
             );
           })}
@@ -209,22 +268,25 @@ export default function App() {
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 sm:pt-10 pb-16">
         {activeTab === 'map' && (
           <div className="space-y-8 sm:space-y-10">
-            {/* Editorial Poster Masthead reproducing the image header faithfully */}
+            {/* Editorial Poster Masthead with synced expedition totals */}
             <div className="text-center pb-5 border-b border-[#D8CCB5]">
+              <p className="text-xs font-medium tracking-wider uppercase text-[#A64F27] mb-2 tabular-nums">
+                {TRIP_TOTALS.datesLabel} · 10-Day Winter Motorcycle Expedition
+              </p>
               <h1
                 className="font-serif font-bold text-[#1F2429] tracking-[0.015em] leading-[1.08] text-balance"
                 style={{ fontSize: 'clamp(1.75rem, 3.8vw, 3.35rem)' }}
               >
-                NOIDA TO MUNSIYARI — ROAD TRIP ROUTE PLAN
+                NOIDA TO MUNSIYARI — ROUTE ATLAS
               </h1>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-[13px] font-medium text-[#5A5750] tabular-nums">
-                <span>588 km Drive to Munsiyari</span>
+                <span>{TRIP_TOTALS.outboundToMunsiyariKm} km Outbound to Munsiyari</span>
                 <span aria-hidden="true">·</span>
-                <span>21 km Roadhead &amp; Ridge Trek to Zero Point</span>
+                <span>{TRIP_TOTALS.totalRideKm.toLocaleString('en-IN')} km Total Ride</span>
                 <span aria-hidden="true">·</span>
-                <span>Peak Altitude 4,000 m</span>
+                <span>~{TRIP_TOTALS.khaliyaTrekRoundTripKm} km Khaliya Trek</span>
                 <span aria-hidden="true">·</span>
-                <span>Overnight Kichha · Final Stay Naina Homestay</span>
+                <span>Peak Altitude {TRIP_TOTALS.zeroPointElevationM.toLocaleString('en-IN')} m</span>
               </div>
             </div>
 
@@ -312,12 +374,12 @@ export default function App() {
                             {stop.name}
                             {stop.badge?.type === 'overnight' && (
                               <span className="text-xs text-[#A64F27] font-normal ml-2">
-                                · Overnight
+                                · Vivek Hotel (₹650)
                               </span>
                             )}
                             {stop.badge?.type === 'final' && (
                               <span className="text-xs text-[#2F4234] font-normal ml-2">
-                                · Naina Homestay
+                                · Brahm Kamal Lodge (₹1,300)
                               </span>
                             )}
                           </td>
@@ -354,6 +416,18 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'budget' && (
+          <BudgetBreakupView
+            days={budgetDays}
+            params={budgetParams}
+            onUpdateParams={handleUpdateBudgetParams}
+            onUpdateDay={handleUpdateBudgetDay}
+            onAutoFillFuel={handleAutoFillFuel}
+            onResetDefaults={handleResetBudgetDefaults}
+            onResetWithoutFuel={handleResetBudgetWithoutFuel}
+          />
+        )}
+
         {activeTab === 'highlights' && (
           <HighlightsView
             highlights={LOCAL_HIGHLIGHTS}
@@ -376,15 +450,15 @@ export default function App() {
       <footer className="border-t border-[#D8CCB5] bg-[#EFE7D7]/60 no-print">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5A5750]">
           <p className="tabular-nums">
-            Noida to Munsiyari Route Plan · Return via Rudrapur &amp; Kichha · Peak 4,000 m Zero Point
+            Munsiyari Trip Atlas · 1,401 km Total Ride · Return via Banbasa &amp; Rudrapur · Peak 3,700 m Zero Point
           </p>
           <div className="flex items-center gap-6">
             <button
               type="button"
-              onClick={() => setPlannerOpen(true)}
+              onClick={() => setActiveTab('budget')}
               className="hover:text-[#1F2429] transition-colors cursor-pointer"
             >
-              Budget Estimator
+              Budget Breakup
             </button>
             <button
               type="button"

@@ -10,12 +10,12 @@ interface TripEstimatorDrawerProps {
 export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, onClose }) => {
   const [roundTrip, setRoundTrip] = useState(true);
   const [includeLocal, setIncludeLocal] = useState(true);
-  const [travelers, setTravelers] = useState(4);
-  const [nights, setNights] = useState(5);
-  const [mileage, setMileage] = useState(14);
-  const [fuelPrice, setFuelPrice] = useState(95);
-  const [stayPerNight, setStayPerNight] = useState(3200);
-  const [mealPerPersonDay, setMealPerPersonDay] = useState(750);
+  const [travelers, setTravelers] = useState(2);
+  const [nights, setNights] = useState(9);
+  const [mileage, setMileage] = useState(32);
+  const [fuelPrice, setFuelPrice] = useState(96);
+  const [stayPerNight, setStayPerNight] = useState(1156);
+  const [mealPerPersonDay, setMealPerPersonDay] = useState(410);
 
   const metrics = useMemo(() => {
     const driveDistance =
@@ -24,8 +24,8 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
       (includeLocal ? RETURN_ROUTE_SUMMARY.localSightseeingKm : 0);
 
     const fuelLitres = driveDistance / Math.max(1, mileage);
-    const fuelCost = Math.round(fuelLitres * fuelPrice);
-    const estimatedTolls = roundTrip ? 1450 : 750;
+    const fuelCost = Math.round(fuelLitres * fuelPrice) * travelers;
+    const estimatedTolls = roundTrip ? 600 * travelers : 300 * travelers;
     const roomsNeeded = Math.max(1, Math.ceil(travelers / 2));
     const stayCost = roomsNeeded * nights * stayPerNight;
     const foodCost = travelers * (nights + 1) * mealPerPersonDay;
@@ -62,8 +62,8 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
         <div>
           <div className="sticky top-0 bg-[#FAF6EE] border-b border-[#DDD2BE] px-6 py-4 flex items-center justify-between z-10">
             <div>
-              <h2 className="font-serif text-xl font-bold text-[#1F2429]">Plan Trip Budget</h2>
-              <p className="text-xs text-[#6B665D]">Estimate fuel, tolls, stays &amp; meals</p>
+              <h2 className="font-serif text-xl font-bold text-[#1F2429]">Quick Trip Estimator</h2>
+              <p className="text-xs text-[#6B665D]">Estimate per-bike fuel, stays &amp; meals</p>
             </div>
             <button
               type="button"
@@ -79,7 +79,7 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
             {/* Route toggles */}
             <div className="space-y-3 pb-5 border-b border-[#E2D8C6]">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-[#1F2429]">Include Return Route (Rudrapur &amp; Kichha)</label>
+                <label className="text-sm font-medium text-[#1F2429]">Include Return Route (+598 km)</label>
                 <input
                   type="checkbox"
                   checked={roundTrip}
@@ -88,7 +88,7 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
                 />
               </div>
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-[#1F2429]">Add Munsiyari Local Drives (+58 km)</label>
+                <label className="text-sm font-medium text-[#1F2429]">Add Munsiyari Local Loops (+205 km)</label>
                 <input
                   type="checkbox"
                   checked={includeLocal}
@@ -135,10 +135,10 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
                 <input
                   id="est-mileage"
                   type="number"
-                  min={4}
-                  max={35}
+                  min={8}
+                  max={70}
                   value={mileage}
-                  onChange={(e) => setMileage(Math.max(4, Number(e.target.value) || 10))}
+                  onChange={(e) => setMileage(Math.max(8, Number(e.target.value) || 32))}
                   className="w-full px-3 py-2 text-sm tabular-nums bg-[#F4EEE2] border border-[#D4C7AF] rounded text-[#1F2429] focus:outline-none focus:border-[#C8683C]"
                 />
               </div>
@@ -152,7 +152,7 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
                   min={50}
                   max={160}
                   value={fuelPrice}
-                  onChange={(e) => setFuelPrice(Math.max(50, Number(e.target.value) || 95))}
+                  onChange={(e) => setFuelPrice(Math.max(50, Number(e.target.value) || 96))}
                   className="w-full px-3 py-2 text-sm tabular-nums bg-[#F4EEE2] border border-[#D4C7AF] rounded text-[#1F2429] focus:outline-none focus:border-[#C8683C]"
                 />
               </div>
@@ -166,7 +166,7 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
                   min={500}
                   step={100}
                   value={stayPerNight}
-                  onChange={(e) => setStayPerNight(Math.max(500, Number(e.target.value) || 2500))}
+                  onChange={(e) => setStayPerNight(Math.max(500, Number(e.target.value) || 1156))}
                   className="w-full px-3 py-2 text-sm tabular-nums bg-[#F4EEE2] border border-[#D4C7AF] rounded text-[#1F2429] focus:outline-none focus:border-[#C8683C]"
                 />
               </div>
@@ -180,7 +180,7 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
                   min={200}
                   step={50}
                   value={mealPerPersonDay}
-                  onChange={(e) => setMealPerPersonDay(Math.max(200, Number(e.target.value) || 600))}
+                  onChange={(e) => setMealPerPersonDay(Math.max(200, Number(e.target.value) || 410))}
                   className="w-full px-3 py-2 text-sm tabular-nums bg-[#F4EEE2] border border-[#D4C7AF] rounded text-[#1F2429] focus:outline-none focus:border-[#C8683C]"
                 />
               </div>
@@ -193,11 +193,11 @@ export const TripEstimatorDrawer: React.FC<TripEstimatorDrawerProps> = ({ open, 
               </h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-[#5A5750]">Driving Distance</dt>
-                  <dd className="font-medium text-[#1F2429]">{metrics.driveDistance.toLocaleString()} km</dd>
+                  <dt className="text-[#5A5750]">Riding Distance</dt>
+                  <dd className="font-medium text-[#1F2429]">{metrics.driveDistance.toLocaleString('en-IN')} km</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#5A5750]">Fuel (~{metrics.fuelLitres} L)</dt>
+                  <dt className="text-[#5A5750]">Fuel (~{metrics.fuelLitres} L / bike)</dt>
                   <dd className="font-medium text-[#1F2429]">₹{metrics.fuelCost.toLocaleString('en-IN')}</dd>
                 </div>
                 <div className="flex justify-between">
